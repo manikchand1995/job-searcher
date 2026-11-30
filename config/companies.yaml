@@ -1,0 +1,20 @@
+# Direct ATS Company Slugs
+# Add company board tokens/slugs below to poll their public JSON feeds directly.
+#
+# How to find slugs:
+#   Greenhouse: https://boards.greenhouse.io/<slug>
+#   Lever:      https://jobs.lever.co/<slug>
+#   Ashby:      https://jobs.ashbyhq.com/<slug>
+
+greenhouse:
+  - "stripe"
+  - "anthropic"
+  - "figma"
+
+lever:
+  - "palantir"
+  - "netflix"
+
+ashby:
+  - "openai"
+  - "perplexity"
