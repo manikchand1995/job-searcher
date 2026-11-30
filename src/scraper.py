@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import logging
+import os
+import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -40,25 +42,35 @@ def scrape_jobspy(search_cfg: dict[str, Any]) -> list[RawJob]:
 
     roles: list[str] = search_cfg.get("roles", [])
     locations: list[str] = search_cfg.get("locations", [])
-    boards: list[str] = search_cfg.get("boards", ["linkedin", "indeed"])
+    boards: list[str] = search_cfg.get("boards", ["indeed", "naukri", "google"])
     hours_old: int = int(search_cfg.get("hours_old", 12))
-    results_wanted: int = int(search_cfg.get("results_wanted", 25))
+    results_wanted: int = int(search_cfg.get("results_wanted", 15))
     country_indeed: str = search_cfg.get("country_indeed", "India")
+    query_delay: float = float(search_cfg.get("query_delay_seconds", 5))
+    proxy_url = os.getenv("JOBSPY_PROXY")
+    proxies = [proxy_url] if proxy_url else None
 
     jobs: list[RawJob] = []
+    first_query = True
     for role in roles:
         for location in locations:
+            if not first_query and query_delay > 0:
+                time.sleep(query_delay)
+            first_query = False
             logger.info("JobSpy scraping role=%r location=%r boards=%s", role, location, boards)
             try:
-                df = scrape_jobs(
-                    site_name=boards,
-                    search_term=role,
-                    location=location,
-                    results_wanted=results_wanted,
-                    hours_old=hours_old,
-                    country_indeed=country_indeed,
-                    linkedin_fetch_description=True,
-                )
+                scrape_kwargs: dict[str, Any] = {
+                    "site_name": boards,
+                    "search_term": role,
+                    "location": location,
+                    "results_wanted": results_wanted,
+                    "hours_old": hours_old,
+                    "country_indeed": country_indeed,
+                    "linkedin_fetch_description": True,
+                }
+                if proxies:
+                    scrape_kwargs["proxies"] = proxies
+                df = scrape_jobs(**scrape_kwargs)
             except Exception as exc:
                 logger.warning("JobSpy failed for role=%r location=%r: %s", role, location, exc)
                 continue

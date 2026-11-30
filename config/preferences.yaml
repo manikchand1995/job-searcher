@@ -11,12 +11,13 @@ search:
     - "Remote"
   country_indeed: "India"
   boards:
-    - "linkedin"
     - "indeed"
     - "naukri"
-    - "glassdoor"
+    - "google"
+    - "linkedin"
   hours_old: 12
-  results_wanted: 25
+  results_wanted: 15
+  query_delay_seconds: 5
 
 filters:
   exclude_title_keywords:
