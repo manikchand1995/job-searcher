@@ -33,4 +33,5 @@ jobs:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           FEEDBACK_SECRET: ${{ secrets.FEEDBACK_SECRET }}
           WORKER_BASE_URL: ${{ secrets.WORKER_BASE_URL }}
+          JOBSPY_PROXY: ${{ secrets.JOBSPY_PROXY }}
         run: python -m src.main
