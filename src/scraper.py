@@ -61,13 +61,18 @@ def scrape_jobspy(search_cfg: dict[str, Any]) -> list[RawJob]:
             first_query = False
             logger.info("JobSpy scraping role=%r location=%r boards=%s", role, location, boards)
             try:
+                is_remote = location.strip().lower() == "remote"
+                google_term = f"{role} jobs {'remote' if is_remote else f'in {location}'} since yesterday"
                 scrape_kwargs: dict[str, Any] = {
                     "site_name": boards,
                     "search_term": role,
+                    "google_search_term": google_term,
                     "location": location,
                     "results_wanted": results_wanted,
                     "hours_old": hours_old,
                     "country_indeed": country_indeed,
+                    "job_type": "fulltime",
+                    "is_remote": is_remote,
                     "linkedin_fetch_description": True,
                 }
                 if proxies:
