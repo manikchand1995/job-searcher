@@ -14,7 +14,10 @@ search:
     - "indeed"
     - "naukri"
     - "google"
-    - "linkedin"
+    # LinkedIn & Glassdoor block/rate-limit GitHub Actions datacenter IPs (429/403).
+    # Re-enable only if you set JOBSPY_PROXY in GitHub Secrets:
+    # - "linkedin"
+    # - "glassdoor"
   hours_old: 12
   results_wanted: 15
   query_delay_seconds: 5
