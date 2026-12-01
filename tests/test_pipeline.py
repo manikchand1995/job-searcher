@@ -21,7 +21,18 @@ from src.db import (
 from src.filter import clean_jd, evaluate_stage1
 from src.notifier import build_action_url, render_digest_html, sign_action
 from src.scorer import GroqScorer, build_system_prompt
-from src.scraper import fetch_ashby, fetch_greenhouse, fetch_lever
+from src.scraper import (
+    fetch_adzuna,
+    fetch_arbeitnow,
+    fetch_ashby,
+    fetch_greenhouse,
+    fetch_himalayas,
+    fetch_jobicy,
+    fetch_lever,
+    fetch_remoteok,
+    fetch_remotive,
+    fetch_weworkremotely,
+)
 
 
 def test_url_normalization_and_dual_hash():
@@ -217,3 +228,102 @@ def test_ats_fetchers_mocked():
     assert len(gh_jobs) == 1 and gh_jobs[0].source == "greenhouse"
     assert len(lever_jobs) == 1 and lever_jobs[0].source == "lever"
     assert len(ashby_jobs) == 1 and ashby_jobs[0].source == "ashby"
+
+
+def test_public_job_feeds_mocked(monkeypatch):
+    remotive_resp = MagicMock()
+    remotive_resp.json.return_value = {
+        "jobs": [{
+            "url": "https://remotive.com/remote-jobs/1",
+            "title": "Senior Python Engineer",
+            "company_name": "RemoteCo",
+            "candidate_required_location": "Worldwide",
+            "description": "<p>Python FastAPI</p>",
+        }]
+    }
+    arbeitnow_resp = MagicMock()
+    arbeitnow_resp.json.return_value = {
+        "data": [{
+            "url": "https://www.arbeitnow.com/jobs/1",
+            "title": "Backend Engineer",
+            "company_name": "EuroTech",
+            "location": "Berlin",
+            "remote": True,
+            "description": "<p>Go and Python</p>",
+        }]
+    }
+    himalayas_resp = MagicMock()
+    himalayas_resp.json.return_value = {
+        "jobs": [{
+            "applicationLink": "https://himalayas.app/jobs/1",
+            "title": "AI Engineer",
+            "companyName": "PeakAI",
+            "locationRestrictions": ["India", "Remote"],
+            "description": "LLM agents",
+        }]
+    }
+    jobicy_resp = MagicMock()
+    jobicy_resp.json.return_value = {
+        "jobs": [{
+            "url": "https://jobicy.com/jobs/1",
+            "jobTitle": "Full Stack Engineer",
+            "companyName": "CloudCo",
+            "jobGeo": "Anywhere",
+            "jobDescription": "TypeScript and Python",
+        }]
+    }
+    wwr_resp = MagicMock()
+    wwr_resp.text = """<?xml version="1.0" encoding="UTF-8"?>
+    <rss version="2.0"><channel>
+      <item>
+        <title>Acme: Staff Backend Engineer</title>
+        <link>https://weworkremotely.com/jobs/1</link>
+        <region>Anywhere in the World</region>
+        <description>Distributed systems in Go</description>
+      </item>
+    </channel></rss>"""
+    remoteok_resp = MagicMock()
+    remoteok_resp.json.return_value = [
+        {"legal": "notice"},
+        {
+            "apply_url": "https://remoteok.com/jobs/1",
+            "position": "Python Backend Dev",
+            "company": "ROKCorp",
+            "location": "Remote",
+            "description": "Python APIs",
+        },
+    ]
+    adzuna_resp = MagicMock()
+    adzuna_resp.json.return_value = {
+        "results": [{
+            "redirect_url": "https://adzuna.in/jobs/1",
+            "title": "Senior Backend Engineer",
+            "company": {"display_name": "IndiaTech"},
+            "location": {"display_name": "Bengaluru"},
+            "description": "Python microservices",
+        }]
+    }
+
+    monkeypatch.setenv("ADZUNA_APP_ID", "id123")
+    monkeypatch.setenv("ADZUNA_APP_KEY", "key123")
+
+    with patch(
+        "src.scraper.requests.get",
+        side_effect=[
+            remotive_resp,
+            arbeitnow_resp,
+            himalayas_resp,
+            jobicy_resp,
+            wwr_resp,
+            remoteok_resp,
+            adzuna_resp,
+        ],
+    ):
+        assert fetch_remotive()[0].source == "remotive"
+        assert fetch_arbeitnow()[0].location == "Berlin (Remote)"
+        assert fetch_himalayas()[0].location == "India, Remote"
+        assert fetch_jobicy()[0].source == "jobicy"
+        wwr = fetch_weworkremotely()
+        assert wwr[0].company == "Acme" and wwr[0].title == "Staff Backend Engineer"
+        assert fetch_remoteok()[0].source == "remoteok"
+        assert fetch_adzuna(["Backend Engineer"])[0].source == "adzuna"

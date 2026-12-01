@@ -34,4 +34,6 @@ jobs:
           FEEDBACK_SECRET: ${{ secrets.FEEDBACK_SECRET }}
           WORKER_BASE_URL: ${{ secrets.WORKER_BASE_URL }}
           JOBSPY_PROXY: ${{ secrets.JOBSPY_PROXY }}
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
         run: python -m src.main
