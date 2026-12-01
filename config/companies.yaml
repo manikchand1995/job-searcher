@@ -1,5 +1,5 @@
 # Direct ATS Company Slugs
-# Add company board tokens/slugs below to poll their public JSON feeds directly.
+# High-Growth Global + AI + Remote-First Target Companies
 #
 # How to find slugs:
 #   Greenhouse: https://boards.greenhouse.io/<slug>
@@ -22,6 +22,8 @@ greenhouse:
   - "vercel"
   - "supabase"
   - "postman"
+  - "browserstack"
+  - "airbnb"
   - "razorpay"
 
 lever:
@@ -41,3 +43,5 @@ ashby:
   - "elevenlabs"
   - "replit"
   - "cursor"
+  - "zapier"
+  - "confluent"
